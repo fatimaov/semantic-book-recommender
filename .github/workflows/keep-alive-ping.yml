@@ -14,4 +14,16 @@ jobs:
       - name: Insert keep-alive log
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
-        run: psql "$SUPABASE_DB_URL" -c "INSERT INTO keep_alive_logs (source, note) VALUES ('github-actions', 'Scheduled keep-alive ping');"
+        run: |
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          BEGIN
+              IF to_regclass('public.keep_alive_logs') IS NULL THEN
+                  RAISE EXCEPTION 'Table public.keep_alive_logs does not exist. Run the Supabase Keep Alive Setup workflow manually.';
+              END IF;
+          END
+          $$;
+
+          INSERT INTO public.keep_alive_logs (source, note)
+          VALUES ('github-actions', 'Scheduled keep-alive ping');
+          SQL
