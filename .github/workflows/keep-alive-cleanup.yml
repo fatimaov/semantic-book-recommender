@@ -1,0 +1,29 @@
+
+name: Supabase Keep Alive Cleanup
+
+on:
+  schedule:
+    - cron: "0 9 1 * *"
+
+  workflow_dispatch:
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clean keep-alive logs
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          BEGIN
+              IF to_regclass('public.keep_alive_logs') IS NULL THEN
+                  RAISE EXCEPTION 'Table public.keep_alive_logs does not exist. Run the Supabase Keep Alive Setup workflow manually.';
+              END IF;
+          END
+          $$;
+
+          DELETE FROM public.keep_alive_logs;
+          SQL
