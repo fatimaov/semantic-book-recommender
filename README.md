@@ -22,6 +22,10 @@ A learning project evolving from a semantic-search tutorial into a book discover
 - **Gradio frontend:** [Open the book recommender](https://client-semantic-book-recommender.onrender.com/).
 - **Flask API:** Open the [API documentation](https://semantic-book-recommender-4tbl.onrender.com/api/docs/) to explore its endpoints. The backend runs on Render's free tier, so its first request may take 30–60 seconds.
 
+## Supabase keep-alive workflows
+
+GitHub Actions records a keep-alive entry in Supabase at 08:00 and 19:00 UTC each day, then clears the log table on the first day of each month. Before the first ping, run the [setup workflow](.github/workflows/keep-alive-setup.yml) manually to create the table. Configure the `SUPABASE_DB_URL` repository secret for the workflows.
+
 ## Architecture and progress
 
 ```text
